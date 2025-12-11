@@ -1,0 +1,72 @@
+# OpenClash 配置文件 - 删除住宅IP配置后
+# 已删除所有住宅IP相关的出站规则和配置
+
+port: 7890
+socks-port: 7891
+redir-port: 7892
+allow-lan: true
+mode: Rule
+log-level: info
+external-controller: 127.0.0.1:9090
+
+dns:
+  enable: true
+  ipv6: false
+  listen: 0.0.0.0:53
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+    - "localhost"
+
+proxies:
+  # VLESS VPS 节点配置 (保留)
+  - name: "VLESS-VPS-1"
+    type: vless
+    server: vps.example.com
+    port: 443
+    uuid: 12345678-1234-1234-1234-123456789012
+    flow: xtls-rprx-vision
+    tls: true
+    sni: vps.example.com
+
+  # 机场订阅节点 (保留)
+  - name: "机场1-节点1"
+    type: vmess
+    server: airport1.example.com
+    port: 443
+    uuid: 87654321-4321-4321-4321-210987654321
+    alterId: 0
+    cipher: auto
+    network: ws
+    security: tls
+    sni: airport1.example.com
+
+proxy-groups:
+  # 中继组 (保留)
+  - name: "中继组"
+    type: select
+    proxies:
+      - "VLESS-VPS-1"
+      - "机场1-节点1"
+      - "DIRECT"
+      
+  # 其他代理组 (保留)
+  - name: "自动选择"
+    type: url-test
+    proxies:
+      - "VLESS-VPS-1"
+      - "机场1-节点1"
+    url: 'http://www.gstatic.com/generate_204'
+    interval: 300
+
+rules:
+  # DNS规则 (保留)
+  - DOMAIN-SUFFIX,google.com,中继组
+  - DOMAIN-KEYWORD,facebook,中继组
+  - DOMAIN-SUFFIX,youtube.com,中继组
+  
+  # 其他规则 (保留)
+  - DOMAIN-SUFFIX,github.com,中继组
+  - DOMAIN-SUFFIX,gitlab.com,中继组
+  - MATCH,中继组
